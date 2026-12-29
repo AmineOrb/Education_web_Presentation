@@ -38,8 +38,8 @@ html[data-theme="dark"]{
   --light:#0D1A2E;
   --text:#F7F1E6;
   --text-muted:#F0E6C8;
-  --footer-heading:#0B1F3A;
-  --footer-text:#2C5EB8;
+  --footer-heading:#FFFFFF;
+  --footer-text:rgba(255,255,255,0.72);
   --line:rgba(255,255,255,0.12);
   --shadow-sm:0 6px 24px rgba(0,0,0,0.55);
   --shadow-md:0 18px 60px rgba(0,0,0,0.65);
@@ -250,7 +250,6 @@ button{font-family:inherit;cursor:pointer;}
 
 /* RTL */
 html[dir="rtl"] body{font-family:'Inter','Tahoma',sans-serif;}
-html[dir="rtl"] .btn-row{flex-direction:row-reverse;}
 
 /* language visibility */
 [data-lang]{display:none;}
@@ -264,6 +263,7 @@ html[data-active-lang="ar"] span[data-lang="ar"]{display:inline;}
 /* ==========================================================================
    Loading screen
    ========================================================================== */
+html:not(.js) #loader{display:none;}
 #loader{
   position:fixed;inset:0;z-index:9999;background:var(--navy);
   display:flex;align-items:center;justify-content:center;
@@ -424,10 +424,10 @@ html[data-active-lang="ar"] span[data-lang="ar"]{display:inline;}
 .section-head h2{font-size:clamp(1.9rem,3.4vw,2.7rem);}
 .section-head p{font-size:1.08rem;}
 
-.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease), transform .8s var(--ease);}
-.reveal.in{opacity:1;transform:translateY(0);}
-.reveal-scale{opacity:0;transform:scale(.92);transition:opacity .8s var(--ease), transform .8s var(--ease);}
-.reveal-scale.in{opacity:1;transform:scale(1);}
+.js .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease), transform .8s var(--ease);}
+.js .reveal.in{opacity:1;transform:translateY(0);}
+.js .reveal-scale{opacity:0;transform:scale(.92);transition:opacity .8s var(--ease), transform .8s var(--ease);}
+.js .reveal-scale.in{opacity:1;transform:scale(1);}
 .stagger > *{transition-delay:calc(var(--i,0) * 90ms);}
 
 /* ==========================================================================
@@ -1095,4 +1095,115 @@ html[dir="rtl"] .timeline-item{padding:0 32px 40px 0;}
   .cta-banner{padding:50px 26px;}
   .section{padding:80px 0;}
   .about-badge-card{position:static;margin-top:-40px;margin-inline-start:20px;max-width:none;}
+}
+
+/* ==========================================================================
+   Polish: branding, navigation, layout, forms, accessibility
+   ========================================================================== */
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+.brand{white-space:nowrap;}
+.brand-mark{width:44px;height:44px;}
+html[data-theme="dark"] .brand-mark img{opacity:1;}
+.nav-links a.active::after{width:100%;}
+
+/* Theme button: round, with a drawn icon instead of an emoji */
+#dark-toggle{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#0B1F3A !important;}
+#dark-toggle .theme-ico{width:17px;height:17px;margin:0;border-radius:50%;box-shadow:inset -5px -3px 0 1px currentColor;transform:rotate(-20deg);}
+html[data-theme="dark"] #dark-toggle .theme-ico{width:14px;height:14px;background:currentColor;box-shadow:0 0 0 3px var(--gold),0 0 0 5px currentColor;}
+
+/* Hero */
+.hero{padding-bottom:150px;}
+@media (max-height:820px),(max-width:760px){.scroll-indicator{display:none;}.hero{padding-bottom:90px;}}
+
+/* Five course cards: 3 on the first row, 2 centred below */
+@media (min-width:1081px){
+  .course-cards{grid-template-columns:repeat(6,1fr);}
+  .course-card{grid-column:span 2;}
+  .course-card:nth-child(4){grid-column:2 / span 2;}
+}
+.course-card{display:flex;flex-direction:column;}
+.course-content{display:flex;flex-direction:column;flex:1;}
+.course-content .card-link{margin-top:auto;align-self:flex-start;}
+.course-image img[src^="Fluencia"]{object-fit:contain;background:#fff;}
+.course-tag{color:#fff;}
+.stats-row{grid-template-columns:repeat(2,1fr);}
+html[data-theme="dark"] .about-badge-card{background:#0E1D36;}
+html[data-theme="dark"] .benefit-card{background:rgba(255,255,255,0.05);}
+span.pill{cursor:default;}
+span.pill:hover{transform:none;box-shadow:none;}
+
+.check-list{margin-top:12px;}
+.check-list li{position:relative;padding-inline-start:28px;margin-bottom:12px;color:var(--text-muted);line-height:1.6;}
+.check-list li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--gold);font-weight:700;}
+.two-col h2 + .timeline{margin-top:28px;}
+
+/* Contact + forms */
+.contact-grid{align-items:start;}
+.contact-line strong span{font-size:inherit;color:inherit;}
+.contact-line a{font-size:.95rem;color:rgba(255,255,255,0.92);overflow-wrap:anywhere;}
+.contact-line a:hover{color:var(--gold-soft);}
+html[data-theme="dark"] .contact-line strong{color:rgba(255,255,255,0.6);}
+[dir="ltr"]{unicode-bidi:isolate;}
+.hp{position:absolute !important;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;}
+.btn:disabled{opacity:.7;cursor:wait;}
+.form-note{background:rgba(30,77,183,0.07);border-inline-start:4px solid var(--royal);padding:15px;border-radius:8px;margin-bottom:20px;}
+.form-note p{margin:0;font-size:.9rem;}
+.form-note a,.form-error a{font-weight:600;text-decoration:underline;overflow-wrap:anywhere;}
+.form-error{display:none;background:#FDF0EF;border:1px solid #F0B9B4;color:#8F2A20;padding:16px 20px;border-radius:14px;font-size:.92rem;line-height:1.6;margin-top:18px;}
+.form-error.show{display:block;}
+
+.founder-signature-block .role{margin-bottom:4px;}
+.founder-signature-block .role span{display:none;}
+html[data-active-lang="fr"] .role [data-lang="fr"],
+html[data-active-lang="en"] .role [data-lang="en"],
+html[data-active-lang="ar"] .role [data-lang="ar"]{display:inline;}
+.founder-signature-block a{color:var(--royal);font-size:.9rem;font-weight:600;}
+.founder-profile-copy p strong{color:var(--navy);}
+@media (max-width:900px){.founder-photo-card{width:220px;max-width:100%;}.founder-photo-card img{height:220px;}}
+
+/* Arabic typography: dedicated font, no letter-spacing (it breaks joined letters) */
+html[lang="ar"] body,html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] h4,
+html[lang="ar"] .faq-q,html[lang="ar"] .hero-meta-item .value,html[lang="ar"] .course-tag{font-family:'Tajawal','Tahoma',sans-serif;}
+html[lang="ar"] *{letter-spacing:0 !important;}
+html[lang="ar"] h1,html[lang="ar"] h2{line-height:1.35;}
+
+/* Menu button up to small laptops, so the links never collide */
+@media (max-width:1080px){
+  .nav-toggle{display:flex;position:relative;z-index:2;}
+  .nav-links{position:fixed;top:0;inset-inline-end:0;height:100vh;height:100dvh;width:78%;max-width:320px;background:var(--white);
+    flex-direction:column;align-items:flex-start;padding:100px 34px 40px;gap:26px;overflow-y:auto;
+    transform:translateX(100%);visibility:hidden;transition:transform .45s var(--ease),visibility .45s;box-shadow:var(--shadow-lg);}
+  html[dir="rtl"] .nav-links{transform:translateX(-100%);}
+  .nav-links.open,html[dir="rtl"] .nav-links.open{transform:translateX(0);visibility:visible;}
+  #navbar .nav-links a{color:var(--navy) !important;font-size:1.05rem;}
+  .nav-toggle.open span{background:var(--navy) !important;}
+  .nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .nav-toggle.open span:nth-child(2){opacity:0;}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+}
+@media (max-width:760px){
+  .container{padding:0 20px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .about-badge-card{position:relative;bottom:auto;inset-inline-end:auto;z-index:1;width:fit-content;}
+  .form-card,.contact-info-card{padding:32px 22px;}
+  .page-hero{padding:140px 0 80px;}
+  .hero-meta{margin-top:48px;}
+}
+@media (max-width:560px){
+  .container.nav-inner{padding:0 14px;gap:8px;}
+  .brand{gap:8px;}
+  #navbar .brand{font-size:.88rem;}
+  #navbar .brand-mark{width:32px;height:32px;}
+  .nav-right{gap:6px;}
+  .lang-switch button{padding:5px 6px;font-size:.7rem;}
+  #dark-toggle{width:32px;height:32px;}
+  .nav-toggle{padding:6px 4px;}
+}
+@media (max-width:350px){#dark-toggle{display:none;}}
+@media (max-width:380px){
+  #navbar .brand{font-size:.8rem;gap:6px;}
+  #navbar .brand-mark{width:28px;height:28px;}
+  .lang-switch{padding:2px;}
+  .lang-switch button{padding:5px 4px;}
+  .nav-right{gap:4px;}
 }

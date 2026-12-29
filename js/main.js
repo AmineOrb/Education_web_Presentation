@@ -73,9 +73,11 @@
   }
 
   /* ---------------- Loader ---------------- */
-  window.addEventListener("load", function () {
-    var loader = document.getElementById("loader");
-    if (loader) setTimeout(function () { loader.classList.add("hide"); }, 350);
+  var loader = document.getElementById("loader");
+  if (loader) setTimeout(function () { loader.classList.add("hide"); }, 150);
+
+  document.querySelectorAll(".js-year").forEach(function (el) {
+    el.textContent = Math.max(2026, new Date().getFullYear());
   });
 
   /* ---------------- Navbar scroll state ---------------- */
@@ -102,11 +104,22 @@
   var navToggle = document.getElementById("nav-toggle");
   var navLinks = document.getElementById("nav-links");
   if (navToggle && navLinks) {
+    var setMenu = function (open) {
+      navLinks.classList.toggle("open", open);
+      navToggle.classList.toggle("open", open);
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    };
     navToggle.addEventListener("click", function () {
-      navLinks.classList.toggle("open");
+      setMenu(!navLinks.classList.contains("open"));
+    });
+    document.addEventListener("click", function (e) {
+      if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navLinks.classList.contains("open")) { setMenu(false); navToggle.focus(); }
     });
     navLinks.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () { navLinks.classList.remove("open"); });
+      a.addEventListener("click", function () { setMenu(false); });
     });
   }
 
@@ -171,14 +184,17 @@
     var q = item.querySelector(".faq-q");
     var a = item.querySelector(".faq-a");
     if (!q || !a) return;
+    q.setAttribute("aria-expanded", item.classList.contains("open") ? "true" : "false");
     q.addEventListener("click", function () {
       var isOpen = item.classList.contains("open");
       item.closest(".faq-list").querySelectorAll(".faq-item").forEach(function (other) {
         other.classList.remove("open");
         other.querySelector(".faq-a").style.maxHeight = null;
+        other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
       });
       if (!isOpen) {
         item.classList.add("open");
+        q.setAttribute("aria-expanded", "true");
         a.style.maxHeight = a.scrollHeight + 40 + "px";
       }
     });
@@ -196,25 +212,29 @@
   /* ---------------- Forms ---------------- */
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
+      if (!window.fetch || !window.FormData) return; // normal submit on old browsers
+      e.preventDefault();
       var success = form.parentElement.querySelector(".form-success");
+      var error = form.parentElement.querySelector(".form-error");
       var btn = form.querySelector("button[type=submit]");
-      var originalText = btn ? btn.innerHTML : "";
+      var originalHtml = btn.innerHTML;
 
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span data-lang="fr">Envoi en cours...</span><span data-lang="en">Sending...</span><span data-lang="ar">إرسال...</span>';
-      }
+      success.classList.remove("show");
+      error.classList.remove("show");
+      btn.disabled = true;
+      btn.innerHTML = '<span data-lang="fr">Envoi en cours...</span><span data-lang="en">Sending...</span><span data-lang="ar">جارٍ الإرسال...</span>';
 
-      if (!form.checkValidity()) {
-        e.preventDefault();
-        if (btn) {
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Form error " + res.status);
+          form.reset();
+          success.classList.add("show");
+        })
+        .catch(function () { error.classList.add("show"); })
+        .then(function () {
           btn.disabled = false;
-          btn.innerHTML = originalText;
-        }
-        return;
-      }
-
-      if (success) success.classList.remove("show");
+          btn.innerHTML = originalHtml;
+        });
     });
   });
 
@@ -286,8 +306,6 @@
     localStorage.setItem('ec-theme', theme);
     var btn = document.getElementById('dark-toggle');
     if (btn) {
-      var ico = btn.querySelector('.theme-ico');
-      if (ico) ico.textContent = theme === 'dark' ? '☀️' : '🌙';
       btn.classList.toggle('theme-dark', theme === 'dark');
       btn.classList.toggle('theme-light', theme !== 'dark');
       btn.setAttribute('aria-pressed', theme === 'dark');
