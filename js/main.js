@@ -28,6 +28,9 @@
         // ignore malformed titles
       }
     });
+    document.querySelectorAll("option[data-fr]").forEach(function (o) {
+      o.textContent = o.getAttribute("data-" + lang);
+    });
     if (typeof renderTrainingCategoryCard === "function") renderTrainingCategoryCard();
   }
 
@@ -84,15 +87,27 @@
   var navbar = document.getElementById("navbar");
   var progress = document.getElementById("scroll-progress");
   var backTop = document.getElementById("back-to-top");
+  var actionBar = document.getElementById("action-bar");
+  var formVisible = false;
 
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
     if (navbar) navbar.classList.toggle("scrolled", y > 40);
     if (backTop) backTop.classList.toggle("show", y > 500);
+    if (actionBar) actionBar.classList.toggle("show", y > 400 && !formVisible);
     var h = document.documentElement.scrollHeight - window.innerHeight;
     if (progress) progress.style.width = (h > 0 ? (y / h) * 100 : 0) + "%";
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* Phone action bar: hidden while a form is on screen so it never covers it */
+  var formCard = document.querySelector(".form-card");
+  if (actionBar && formCard && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      formVisible = entries[entries.length - 1].isIntersecting;
+      onScroll();
+    }).observe(formCard);
+  }
 
   if (backTop) {
     backTop.addEventListener("click", function () {
@@ -208,6 +223,11 @@
       btn.style.setProperty("--ry", ((e.clientY - rect.top) / rect.height) * 100 + "%");
     });
   });
+
+  /* ---------------- Preselect the programme from the course page ---------------- */
+  var programme = document.getElementById("f-programme");
+  var wanted = /[?&]programme=([a-z-]+)/.exec(window.location.search);
+  if (programme && wanted && programme.querySelector('option[value="' + wanted[1] + '"]')) programme.value = wanted[1];
 
   /* ---------------- Forms ---------------- */
   document.querySelectorAll("form[data-form]").forEach(function (form) {
